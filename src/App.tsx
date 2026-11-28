@@ -1,8 +1,9 @@
-import { HashRouter, NavLink, Route, Routes } from 'react-router-dom';
+import { HashRouter, NavLink, Route, Routes, useLocation } from 'react-router-dom';
 import Today from './pages/Today';
 import Habits from './pages/Habits';
 import Review from './pages/Review';
 import SettingsPage from './pages/Settings';
+import HabitWizard from './pages/HabitWizard';
 
 const TABS = [
   { to: '/', label: '今天', icon: 'M12 3v2m0 14v2m9-9h-2M5 12H3m15.4-6.4-1.4 1.4M7 17l-1.4 1.4m12.8 0L17 17M7 7 5.6 5.6M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z' },
@@ -11,7 +12,14 @@ const TABS = [
   { to: '/settings', label: '設定', icon: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm7.4-3a7.4 7.4 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7.4 7.4 0 0 0-2-1.2L14.5 3h-5l-.4 2.6a7.4 7.4 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6a7.4 7.4 0 0 0 0 2.4l-2 1.6 2 3.4 2.4-1a7.4 7.4 0 0 0 2 1.2l.4 2.6h5l.4-2.6a7.4 7.4 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2Z' },
 ];
 
+// 精靈畫面專心填答，不顯示分頁列
+function useIsWizard(): boolean {
+  const { pathname } = useLocation();
+  return pathname.startsWith('/habits/new') || pathname.endsWith('/edit');
+}
+
 function TabBar() {
+  if (useIsWizard()) return null;
   return (
     <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-stone-200 bg-white/95 backdrop-blur dark:border-stone-800 dark:bg-stone-900/95">
       <ul className="mx-auto flex max-w-md pb-[env(safe-area-inset-bottom)]">
@@ -38,18 +46,29 @@ function TabBar() {
   );
 }
 
-export default function App() {
+function Shell() {
+  const wizard = useIsWizard();
   return (
-    <HashRouter>
-      <main className="mx-auto min-h-dvh max-w-md px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-28">
+    <>
+      <main className={`mx-auto min-h-dvh max-w-md px-4 pt-[max(1rem,env(safe-area-inset-top))] ${wizard ? '' : 'pb-28'}`}>
         <Routes>
           <Route path="/" element={<Today />} />
           <Route path="/habits" element={<Habits />} />
+          <Route path="/habits/new/:kind" element={<HabitWizard />} />
+          <Route path="/habits/:id/edit" element={<HabitWizard />} />
           <Route path="/review" element={<Review />} />
           <Route path="/settings" element={<SettingsPage />} />
         </Routes>
       </main>
       <TabBar />
+    </>
+  );
+}
+
+export default function App() {
+  return (
+    <HashRouter>
+      <Shell />
     </HashRouter>
   );
 }

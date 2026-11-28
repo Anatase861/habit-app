@@ -6,6 +6,7 @@ import { clearLog, setLog } from '../db/actions';
 import { loadDefaults } from '../db/seed';
 import HabitCard from '../components/HabitCard';
 import SlipSheet from '../components/SlipSheet';
+import UrgeButton from '../components/UrgeButton';
 import { displayName, useSettings, useToday } from '../hooks';
 import { formatDateLabel, toTaipeiDate } from '../lib/dates';
 import { currentStreak, missLevel, type MissLevel } from '../lib/streaks';
@@ -50,7 +51,7 @@ export default function Today() {
     .filter((v) => v.count > 0);
 
   return (
-    <div className="space-y-4">
+    <div className={`space-y-4 ${habits.length > 0 ? 'pb-16' : ''}`}>
       <header className="pt-2">
         <p className="text-sm text-stone-500 dark:text-stone-400">{formatDateLabel(today)}</p>
         <h1 className="text-2xl font-bold">今天</h1>
@@ -132,6 +133,15 @@ export default function Today() {
             </p>
           ))}
         </section>
+      )}
+
+      {habits.length > 0 && (
+        <UrgeButton
+          habits={habits}
+          todayLogs={logs.filter((l) => l.date === today)}
+          today={today}
+          nameOf={(h) => displayName(h, settings)}
+        />
       )}
 
       {slipHabit && (
