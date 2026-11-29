@@ -1,6 +1,7 @@
-// 設定（之後的階段會補上備份、提醒、PIN 鎖等）
+// 設定（之後的階段會補上提醒、PIN 鎖等）
 import { updateSettings } from '../db/actions';
 import { useSettings } from '../hooks';
+import BackupSection from '../components/BackupSection';
 
 export default function SettingsPage() {
   const settings = useSettings();
@@ -26,8 +27,10 @@ export default function SettingsPage() {
         <p className="mt-3 text-xs text-stone-400">代稱可以在「習慣」頁點進該習慣，最後一步修改。</p>
       </section>
 
+      <BackupSection lastBackupAt={settings.lastBackupAt} />
+
       <p className="rounded-3xl bg-white p-4 text-sm text-stone-500 shadow-sm dark:bg-stone-900 dark:text-stone-400">
-        備份、行事曆提醒、PIN 鎖等功能會在之後的階段加入。
+        行事曆提醒、PIN 鎖等功能會在之後的階段加入。
       </p>
       <p className="px-1 text-xs text-stone-400">習慣小舖依據《原子習慣》的方法設計，資料只存在這台裝置上。</p>
     </div>

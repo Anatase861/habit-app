@@ -71,7 +71,7 @@ export function buildDefaultData(now = new Date().toISOString()): {
   const habitB: Habit = {
     id: uid(),
     kind: 'break',
-    name: '習慣 B',
+    name: '習慣 B', // 真實名稱請在 App 裡自己修改，只會存在你的裝置上
     alias: '習慣 B',
     breakPlan: {
       ...breakCommon,

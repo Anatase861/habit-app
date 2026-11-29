@@ -7,6 +7,9 @@ import { loadDefaults } from '../db/seed';
 import HabitCard from '../components/HabitCard';
 import SlipSheet from '../components/SlipSheet';
 import UrgeButton from '../components/UrgeButton';
+import InstallHint from '../components/InstallHint';
+import { Link } from 'react-router-dom';
+import { needsBackupReminder } from '../lib/backup';
 import { displayName, useSettings, useToday } from '../hooks';
 import { formatDateLabel, toTaipeiDate } from '../lib/dates';
 import { currentStreak, missLevel, type MissLevel } from '../lib/streaks';
@@ -45,6 +48,12 @@ export default function Today() {
       a.createdAt.localeCompare(b.createdAt),
   );
 
+  const firstUseAt = habits.reduce<string | undefined>(
+    (min, h) => (!min || h.createdAt < min ? h.createdAt : min),
+    undefined,
+  );
+  const backupDue = needsBackupReminder(settings.lastBackupAt, firstUseAt, new Date());
+
   const votes = votesByIdentity(habits, logs, today);
   const voteLines = identities
     .map((i) => ({ statement: i.statement, count: votes.get(i.id) ?? 0 }))
@@ -59,6 +68,17 @@ export default function Today() {
           💡 {tipForDate(today)}
         </p>
       </header>
+
+      <InstallHint />
+
+      {backupDue && (
+        <Link
+          to="/settings"
+          className="block rounded-2xl bg-stone-200/70 px-4 py-3 text-sm text-stone-700 dark:bg-stone-800 dark:text-stone-300"
+        >
+          💾 已經超過兩週沒備份了，有空到設定頁匯出一份吧 →
+        </Link>
+      )}
 
       {warnings.map((h) => {
         const red = levels.get(h.id) === 'red';
