@@ -38,3 +38,20 @@ export function formatDateLabel(date: string): string {
   const t = parse(date);
   return `${t.getUTCMonth() + 1} 月 ${t.getUTCDate()} 日 星期${WEEKDAYS[t.getUTCDay()]}`;
 }
+
+/** 星期幾：0 = 星期日 */
+export function dayOfWeek(date: string): number {
+  return parse(date).getUTCDay();
+}
+
+/** 這個日期所在那週的週一 */
+export function weekStartOf(date: string): string {
+  const dow = dayOfWeek(date);
+  return addDays(date, dow === 0 ? -6 : 1 - dow);
+}
+
+/** 例：「11/29」 */
+export function formatShort(date: string): string {
+  const t = parse(date);
+  return `${t.getUTCMonth() + 1}/${t.getUTCDate()}`;
+}

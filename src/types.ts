@@ -31,6 +31,10 @@ export interface Habit {
     replacement?: string;
   };
   reminderTime?: string;
+  /** 目前版本最後一次調整的日期（YYYY-MM-DD），升降級提示從這天之後開始算 */
+  levelChangedAt?: string;
+  /** 按「先不要」的日期，之後幾天不再提示升降級 */
+  levelHintDismissedAt?: string;
   archived: boolean;
   createdAt: string;
 }
@@ -66,6 +70,8 @@ export interface Settings {
   pinLock?: string;
   onboardingDone: boolean;
   lastBackupAt?: string;
+  /** 自訂的「交給 Claude 分析」提示詞範本，沒設定就用預設 */
+  claudePromptTemplate?: string;
 }
 
 /** 設定存在資料庫時固定用 id = 'main' 這一筆 */

@@ -77,7 +77,7 @@ export default function HabitWizard() {
       const base = existing ?? { id: uid(), createdAt: new Date().toISOString(), archived: false };
       await db.habits.put(draftToHabit(draft, base, identityId));
     });
-    navigate('/habits');
+    navigate(existing ? `/habits/${existing.id}` : '/habits', { replace: true });
   };
 
   return (

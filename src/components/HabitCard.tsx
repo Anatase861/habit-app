@@ -1,5 +1,6 @@
 // 今天頁的習慣卡片
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
+import { Link } from 'react-router-dom';
 import type { Habit, HabitLog, LogStatus } from '../types';
 
 interface Props {
@@ -10,6 +11,8 @@ interface Props {
   onLog: (status: LogStatus, extra?: Pick<HabitLog, 'minutes' | 'note'>) => void;
   onSlip: () => void;
   onClear: () => void;
+  /** 卡片標題下方的額外內容，例如升級提示 */
+  children?: ReactNode;
 }
 
 const KIND_LABEL = { build: '建立', break: '戒除', work: '工作' } as const;
@@ -27,7 +30,7 @@ const DONE_TEXT: Record<LogStatus, string> = {
   skipped: '今天刻意跳過',
 };
 
-export default function HabitCard({ habit, name, todayLog, streak, onLog, onSlip, onClear }: Props) {
+export default function HabitCard({ habit, name, todayLog, streak, onLog, onSlip, onClear, children }: Props) {
   const [minutes, setMinutes] = useState('');
   const [avoid, setAvoid] = useState('');
   const isBreak = habit.kind === 'break';
@@ -41,7 +44,9 @@ export default function HabitCard({ habit, name, todayLog, streak, onLog, onSlip
           <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${KIND_COLOR[habit.kind]}`}>
             {KIND_LABEL[habit.kind]}
           </span>
-          <h3 className="mt-1.5 text-lg font-semibold">{name}</h3>
+          <h3 className="mt-1.5 text-lg font-semibold">
+            <Link to={`/habits/${habit.id}`}>{name} <span className="text-sm font-normal text-stone-400">›</span></Link>
+          </h3>
           {!isBreak && habit.currentLevel && (
             <p className="text-sm text-stone-500 dark:text-stone-400">目前版本：{habit.currentLevel}</p>
           )}
@@ -52,6 +57,8 @@ export default function HabitCard({ habit, name, todayLog, streak, onLog, onSlip
           </span>
         )}
       </header>
+
+      {children}
 
       {todayLog ? (
         <div className="mt-4 flex items-center justify-between rounded-2xl bg-stone-50 px-4 py-3 dark:bg-stone-800">

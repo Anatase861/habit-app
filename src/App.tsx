@@ -4,6 +4,7 @@ import Habits from './pages/Habits';
 import Review from './pages/Review';
 import SettingsPage from './pages/Settings';
 import HabitWizard from './pages/HabitWizard';
+import HabitDetail from './pages/HabitDetail';
 
 const TABS = [
   { to: '/', label: '今天', icon: 'M12 3v2m0 14v2m9-9h-2M5 12H3m15.4-6.4-1.4 1.4M7 17l-1.4 1.4m12.8 0L17 17M7 7 5.6 5.6M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z' },
@@ -55,6 +56,7 @@ function Shell() {
           <Route path="/" element={<Today />} />
           <Route path="/habits" element={<Habits />} />
           <Route path="/habits/new/:kind" element={<HabitWizard />} />
+          <Route path="/habits/:id" element={<HabitDetail />} />
           <Route path="/habits/:id/edit" element={<HabitWizard />} />
           <Route path="/review" element={<Review />} />
           <Route path="/settings" element={<SettingsPage />} />

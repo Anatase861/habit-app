@@ -2,6 +2,7 @@
 import { updateSettings } from '../db/actions';
 import { useSettings } from '../hooks';
 import BackupSection from '../components/BackupSection';
+import PromptTemplateSection from '../components/PromptTemplateSection';
 
 export default function SettingsPage() {
   const settings = useSettings();
@@ -28,6 +29,8 @@ export default function SettingsPage() {
       </section>
 
       <BackupSection lastBackupAt={settings.lastBackupAt} />
+
+      <PromptTemplateSection key={settings.claudePromptTemplate ?? 'default'} template={settings.claudePromptTemplate} />
 
       <p className="rounded-3xl bg-white p-4 text-sm text-stone-500 shadow-sm dark:bg-stone-900 dark:text-stone-400">
         行事曆提醒、PIN 鎖等功能會在之後的階段加入。

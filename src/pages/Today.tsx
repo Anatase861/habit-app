@@ -10,6 +10,8 @@ import UrgeButton from '../components/UrgeButton';
 import InstallHint from '../components/InstallHint';
 import { Link } from 'react-router-dom';
 import { needsBackupReminder } from '../lib/backup';
+import LevelHintBanner from '../components/LevelHintBanner';
+import { dayOfWeek, weekStartOf } from '../lib/dates';
 import { displayName, useSettings, useToday } from '../hooks';
 import { formatDateLabel, toTaipeiDate } from '../lib/dates';
 import { currentStreak, missLevel, type MissLevel } from '../lib/streaks';
@@ -23,6 +25,10 @@ export default function Today() {
   const habits = useLiveQuery(() => db.habits.toArray().then((hs) => hs.filter((h) => !h.archived)));
   const logs = useLiveQuery(() => db.logs.toArray());
   const identities = useLiveQuery(() => db.identities.toArray());
+  const thisWeekReview = useLiveQuery(
+    () => db.reviews.where('weekStart').equals(weekStartOf(today)).first().then((r) => r ?? null),
+    [today],
+  );
   const [slipHabit, setSlipHabit] = useState<Habit | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -77,6 +83,16 @@ export default function Today() {
           className="block rounded-2xl bg-stone-200/70 px-4 py-3 text-sm text-stone-700 dark:bg-stone-800 dark:text-stone-300"
         >
           💾 已經超過兩週沒備份了，有空到設定頁匯出一份吧 →
+        </Link>
+      )}
+
+      {habits.length > 0 && dayOfWeek(today) === 0 && thisWeekReview === null && (
+        <Link
+          to="/review"
+          className="block rounded-3xl bg-violet-50 p-4 text-violet-950 ring-1 ring-violet-200 dark:bg-violet-950 dark:text-violet-100 dark:ring-violet-900"
+        >
+          <p className="font-semibold">📝 今天是週日，做個每週回顧吧</p>
+          <p className="mt-1 text-sm">回答四個問題，大概五分鐘，看看哪裡順、哪裡卡。 →</p>
         </Link>
       )}
 
@@ -140,7 +156,9 @@ export default function Today() {
               onLog={(status, extra) => setLog(h.id, today, status, extra)}
               onSlip={() => setSlipHabit(h)}
               onClear={() => clearLog(h.id, today)}
-            />
+            >
+              <LevelHintBanner habit={h} logs={logsOf(h.id)} today={today} />
+            </HabitCard>
           ))}
         </div>
       )}

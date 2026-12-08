@@ -39,7 +39,7 @@ export default function Habits() {
                 const hl = logs.filter((l) => l.habitId === h.id);
                 return (
                   <li key={h.id} className="flex items-center">
-                    <Link to={`/habits/${h.id}/edit`} className="min-w-0 flex-1 px-4 py-3.5">
+                    <Link to={`/habits/${h.id}`} className="min-w-0 flex-1 px-4 py-3.5">
                       <p className="truncate font-medium">{displayName(h, settings)}</p>
                       <p className="text-xs text-stone-500 dark:text-stone-400">
                         目前 {currentStreak(h.kind, hl, today)} 天・最長 {longestStreak(h.kind, hl)} 天
@@ -67,7 +67,7 @@ export default function Habits() {
         );
       })}
 
-      <p className="px-1 text-xs text-stone-400">點習慣名稱可以編輯。封存後不會出現在今天頁，紀錄會保留。</p>
+      <p className="px-1 text-xs text-stone-400">點習慣名稱可以看圖表和修改。封存後不會出現在今天頁，紀錄會保留。</p>
 
       {archived.length > 0 && (
         <section>
