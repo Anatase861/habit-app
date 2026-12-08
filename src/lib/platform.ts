@@ -42,3 +42,23 @@ export async function saveFile(text: string, filename: string, mime = 'applicati
   setTimeout(() => URL.revokeObjectURL(url), 10_000);
   return true;
 }
+
+/**
+ * 打開行事曆檔。iPhone 的 Safari 直接開啟 .ics 會跳出「加入行事曆」，
+ * 其他裝置就下載檔案。
+ */
+export function openCalendarFile(text: string, filename: string): void {
+  const blob = new Blob([text], { type: 'text/calendar;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  if (isIOS()) {
+    window.location.href = url;
+  } else {
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  }
+  setTimeout(() => URL.revokeObjectURL(url), 60_000);
+}

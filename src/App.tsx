@@ -1,8 +1,13 @@
-import { HashRouter, NavLink, Route, Routes, useLocation } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { HashRouter, Navigate, NavLink, Route, Routes, useLocation } from 'react-router-dom';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { db } from './db/schema';
+import LockScreen from './components/LockScreen';
+import Onboarding from './pages/Onboarding';
 import Today from './pages/Today';
 import Habits from './pages/Habits';
 import Review from './pages/Review';
-import SettingsPage from './pages/Settings';
+import SettingsPage, { SettingsSubPage } from './pages/Settings';
 import HabitWizard from './pages/HabitWizard';
 import HabitDetail from './pages/HabitDetail';
 
@@ -13,11 +18,13 @@ const TABS = [
   { to: '/settings', label: '設定', icon: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm7.4-3a7.4 7.4 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7.4 7.4 0 0 0-2-1.2L14.5 3h-5l-.4 2.6a7.4 7.4 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6a7.4 7.4 0 0 0 0 2.4l-2 1.6 2 3.4 2.4-1a7.4 7.4 0 0 0 2 1.2l.4 2.6h5l.4-2.6a7.4 7.4 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2Z' },
 ];
 
-// 精靈畫面專心填答，不顯示分頁列
+// 精靈與引導畫面專心填答，不顯示分頁列
 function useIsWizard(): boolean {
   const { pathname } = useLocation();
-  return pathname.startsWith('/habits/new') || pathname.endsWith('/edit');
+  return pathname.startsWith('/habits/new') || pathname.endsWith('/edit') || pathname === '/welcome';
 }
+
+const RELOCK_AFTER_MS = 60_000;
 
 function TabBar() {
   if (useIsWizard()) return null;
@@ -49,6 +56,36 @@ function TabBar() {
 
 function Shell() {
   const wizard = useIsWizard();
+  const { pathname } = useLocation();
+  const settingsRow = useLiveQuery(() => db.settings.get('main').then((r) => r ?? null));
+  const habitCount = useLiveQuery(() => db.habits.count());
+  // null = 還沒決定；打開 App 時有設 PIN 就先鎖住
+  const [locked, setLocked] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    if (settingsRow !== undefined && locked === null) setLocked(Boolean(settingsRow?.pinLock));
+  }, [settingsRow, locked]);
+
+  // 離開 App 超過一分鐘再回來就重新上鎖
+  useEffect(() => {
+    let hiddenAt = 0;
+    const onChange = () => {
+      if (document.hidden) hiddenAt = Date.now();
+      else if (hiddenAt && Date.now() - hiddenAt > RELOCK_AFTER_MS) setLocked(true);
+    };
+    document.addEventListener('visibilitychange', onChange);
+    return () => document.removeEventListener('visibilitychange', onChange);
+  }, []);
+
+  if (settingsRow === undefined || habitCount === undefined || locked === null) return null;
+  if (locked && settingsRow?.pinLock) {
+    return <LockScreen stored={settingsRow.pinLock} onUnlock={() => setLocked(false)} />;
+  }
+  // 第一次使用（還沒完成引導、也沒有任何習慣）先進引導
+  if (!settingsRow?.onboardingDone && habitCount === 0 && pathname !== '/welcome') {
+    return <Navigate to="/welcome" replace />;
+  }
+
   return (
     <>
       <main className={`mx-auto min-h-dvh max-w-md px-4 pt-[max(1rem,env(safe-area-inset-top))] ${wizard ? '' : 'pb-28'}`}>
@@ -60,6 +97,10 @@ function Shell() {
           <Route path="/habits/:id/edit" element={<HabitWizard />} />
           <Route path="/review" element={<Review />} />
           <Route path="/settings" element={<SettingsPage />} />
+          <Route path="/settings/reminders" element={<SettingsSubPage kind="reminders" />} />
+          <Route path="/settings/identities" element={<SettingsSubPage kind="identities" />} />
+          <Route path="/settings/scorecard" element={<SettingsSubPage kind="scorecard" />} />
+          <Route path="/welcome" element={<Onboarding />} />
         </Routes>
       </main>
       <TabBar />
